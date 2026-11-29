@@ -1,7 +1,7 @@
 /* Ranvus Maps — cache offline.
    App: rede primeiro (sempre pega a versão nova), cache se estiver sem internet.
    Mapa (tiles OSM): cache primeiro, até ~3.500 pedaços dos lugares que você já viu. */
-const APP_CACHE='mmrpg-app-1.31.0', TILE_CACHE='mmrpg-tiles', ASSET_CACHE='mmrpg-assets-1', MAX_TILES=6000;
+const APP_CACHE='mmrpg-app-1.31.1', TILE_CACHE='mmrpg-tiles', ASSET_CACHE='mmrpg-assets-1', MAX_TILES=6000;
 const SHELL=['./','index.html','css/app.css','vendor/maplibre-gl.js','vendor/maplibre-gl.css',
   'vendor/fonts/pixelify-sans-latin-400-normal.woff2','vendor/fonts/pixelify-sans-latin-600-normal.woff2','vendor/fonts/pixelify-sans-latin-700-normal.woff2','vendor/fonts/fredoka-latin-400-normal.woff2','vendor/fonts/fredoka-latin-500-normal.woff2','vendor/fonts/fredoka-latin-600-normal.woff2','vendor/fonts/fredoka-latin-700-normal.woff2','vendor/fonts/cinzel-latin-700-normal.woff2','vendor/fonts/alegreya-sans-latin-500-normal.woff2','vendor/fonts/alegreya-sans-latin-700-normal.woff2',
   'icon-192.png','manifest.json'];
@@ -14,7 +14,7 @@ self.addEventListener('fetch',e=>{
   // mapa limpo: pedaços vetoriais (endereço já tem a versão) e fontes dos nomes
   if(u.hostname==='tiles.openfreemap.org'&&u.pathname.endsWith('.pbf')){e.respondWith(tile(req));return}
   if(u.origin===self.location.origin){
-    // arquivos com versão no endereço (?v=1.31.0) e bibliotecas: cache primeiro → abre na hora.
+    // arquivos com versão no endereço (?v=1.31.1) e bibliotecas: cache primeiro → abre na hora.
     // A página (index.html) vem da rede (com limite de espera), e ela aponta pra versão nova.
     if(u.searchParams.has('v')||/\/vendor\//.test(u.pathname)){e.respondWith(cacheFirst(req,APP_CACHE));return}
     e.respondWith(netFirst(req,req.mode==='navigate'?3500:6000));

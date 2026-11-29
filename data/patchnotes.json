@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.31.1",
+  "d": "29/11/2026",
+  "t": "Ajustes pra Play Store",
+  "i": [
+   "🧹 Removidas permissões de anúncios que vinham de bibliotecas do Google: o Ranvus não tem anúncios e agora o pacote deixa isso claro."
+  ]
+ },
+ {
   "v": "1.31.0",
   "d": "25/11/2026",
   "t": "Limite errado, guilda em segundo plano e app mais rápido",
