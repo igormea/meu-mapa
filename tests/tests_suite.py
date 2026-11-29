@@ -1364,3 +1364,14 @@ def t84_gps_em_segundo_plano_quando_tem_motivo(c):
     assert c.js("()=>bgWant()") is None
     c.js("()=>{isNav=true}"); assert c.js("()=>bgWant()") == "nav"
     c.js("()=>{isNav=false;isLogged=()=>true;SOC.gid='g1';S.gloc=Date.now()+3600e3}"); assert c.js("()=>bgWant()") == "gloc"
+
+
+@test
+def t85_barrinha_escondida_acima_dos_botoes_do_celular(c):
+    c.open(); c.hero()
+    c.js("()=>{document.documentElement.style.setProperty('--sab-fix','48px');safeBottom.v=null}")
+    assert c.js("()=>safeBottom()") == 48
+    c.js("()=>sheetSnap('h',false)")
+    vis = c.js("()=>innerHeight-$('searchPanel').getBoundingClientRect().top")
+    assert 80 <= vis <= 84, vis
+    c.js("()=>{document.documentElement.style.removeProperty('--sab-fix');safeBottom.v=null;sheetSnap('n',false)}")

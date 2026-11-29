@@ -79,7 +79,18 @@ function portalSearch(toks){
 /* Painel "Para onde, aventureiro?" como gaveta: acompanha o dedo e encaixa em
    3 alturas — escondido (só a barrinha), normal e aberto (com os Portais).
    Solta com embalo: a velocidade do gesto decide pra onde vai. */
-const SHEET={st:'n',PEEK:34};
+const SHEET={st:'n',P0:34,get PEEK(){return this.P0+safeBottom()}};
+/* Altura da barra de navegação do celular (botões/gestos). No Android 15+ o app
+   desenha por baixo dela; se o WebView não informar o recuo, usa uma folga segura. */
+function safeBottom(){
+  if(safeBottom.v!=null)return safeBottom.v;
+  const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;height:var(--sab)';
+  document.body.appendChild(d);let v=d.offsetHeight;d.remove();
+  if(!v){const m=navigator.userAgent.match(/Android (\d+)/);
+    if(window.Capacitor?.isNativePlatform?.()&&m&&+m[1]>=15){v=48;document.documentElement.style.setProperty('--sab-fix','48px');document.documentElement.style.setProperty('--sat-fix','28px')}}
+  return safeBottom.v=v;
+}
+addEventListener('resize',()=>{safeBottom.v=null});
 function sheetSnap(st,anim=true){
   const P=$('searchPanel');if(!P)return;
   const wasP=P.classList.contains('portals');
