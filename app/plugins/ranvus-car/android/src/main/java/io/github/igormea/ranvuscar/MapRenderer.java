@@ -4,6 +4,8 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
@@ -29,7 +31,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Desenha o mapa na tela do carro: mapa em "tiles" (CARTO, claro de dia / escuro à noite),
+ * Desenha o mapa na tela do carro: mapa em "tiles" (fonte definida pelo site; à noite escurece),
  * girado pra direção em que você anda (como no Waze), rota dourada, seta da posição,
  * velocidade e placa de limite. Só toca na tela do carro; o celular continua com o app normal.
  */
@@ -51,6 +53,14 @@ public class MapRenderer implements SurfaceCallback, CarState.Listener {
     private boolean running = true;
 
     private final Paint pTile = new Paint(Paint.FILTER_BITMAP_FLAG);
+    // noite sem fonte escura própria: inverte o mapa claro e escurece um pouco (fica azulado, estilo Waze noturno)
+    private final Paint pTileNight = new Paint(Paint.FILTER_BITMAP_FLAG);
+    { pTileNight.setColorFilter(new ColorMatrixColorFilter(new ColorMatrix(new float[]{
+        -0.465f, -0.915f, -0.17f, 0, 410,
+        -0.465f, -0.915f, -0.17f, 0, 420,
+        -0.465f, -0.915f, -0.17f, 0, 455,
+        0, 0, 0, 1, 0}))); }
+    private boolean invert(boolean dark) { return dark && (CarState.tileDark == null || CarState.tileDark.isEmpty()); }
     private final Paint pRoute = new Paint(Paint.ANTI_ALIAS_FLAG), pRouteBg = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint pFill = new Paint(Paint.ANTI_ALIAS_FLAG), pStroke = new Paint(Paint.ANTI_ALIAS_FLAG), pText = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -155,7 +165,7 @@ public class MapRenderer implements SurfaceCallback, CarState.Listener {
             float left = (float) (tx * tileW - cx), top = (float) (ty * tileW - cy);
             Bitmap b = tile(tz, wxi, ty, dark);
             if (b == null) b = parent(tz, wxi, ty, dark, c, left, top, (float) tileW);   // enquanto carrega, usa o tile de um zoom acima
-            if (b != null) c.drawBitmap(b, null, new RectF(left, top, left + (float) tileW + 1, top + (float) tileW + 1), pTile);
+            if (b != null) c.drawBitmap(b, null, new RectF(left, top, left + (float) tileW + 1, top + (float) tileW + 1), invert(dark) ? pTileNight : pTile);
         }
     }
 
@@ -165,11 +175,14 @@ public class MapRenderer implements SurfaceCallback, CarState.Listener {
         if (p == null) return null;
         int hw = p.getWidth() / 2;
         Rect src = new Rect((x % 2) * hw, (y % 2) * hw, (x % 2) * hw + hw, (y % 2) * hw + hw);
-        c.drawBitmap(p, src, new RectF(left, top, left + size + 1, top + size + 1), pTile);
+        c.drawBitmap(p, src, new RectF(left, top, left + size + 1, top + size + 1), invert(dark) ? pTileNight : pTile);
         return null;
     }
 
-    private static String key(int z, int x, int y, boolean dark) { return (dark ? "d" : "l") + z + "/" + x + "/" + y; }
+    private static String key(int z, int x, int y, boolean dark) {
+        boolean own = dark && CarState.tileDark != null && !CarState.tileDark.isEmpty();
+        return CarState.tileGen + (own ? "d" : "l") + z + "/" + x + "/" + y;
+    }
 
     private Bitmap tile(int z, int x, int y, boolean dark) {
         String k = key(z, x, y, dark);
@@ -178,11 +191,11 @@ public class MapRenderer implements SurfaceCallback, CarState.Listener {
         loading.add(k);
         net.execute(() -> {
             try {
-                String style = dark ? "dark_all" : "rastertiles/voyager";
-                String sub = "abcd".substring((x + y) % 4, (x + y) % 4 + 1);
-                URL u = new URL("https://" + sub + ".basemaps.cartocdn.com/" + style + "/" + z + "/" + x + "/" + y + "@2x.png");
+                String tpl = dark && CarState.tileDark != null && !CarState.tileDark.isEmpty() ? CarState.tileDark : CarState.tileLight;
+                String sub = "abc".substring((x + y) % 3, (x + y) % 3 + 1);
+                URL u = new URL(tpl.replace("{z}", "" + z).replace("{x}", "" + x).replace("{y}", "" + y).replace("{s}", sub));
                 HttpURLConnection con = (HttpURLConnection) u.openConnection();
-                con.setRequestProperty("User-Agent", "RanvusMaps/1.0 (Android Auto; uso pessoal)");
+                con.setRequestProperty("User-Agent", "RanvusMaps/1.31 (Android Auto; +https://igormea.github.io/meu-mapa)");
                 con.setConnectTimeout(8000); con.setReadTimeout(10000);
                 try (InputStream in = con.getInputStream()) {
                     Bitmap bm = BitmapFactory.decodeStream(in);

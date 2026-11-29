@@ -99,6 +99,18 @@ public class RanvusCarPlugin extends Plugin {
 
     /** O site pergunta se o carro está conectado. */
     @PluginMethod
+    public void tiles(PluginCall c) {
+        String l = c.getString("light"), d = c.getString("dark", "");
+        if (l != null && l.startsWith("https://") && l.contains("{z}")) {
+            if (!l.equals(CarState.tileLight) || !String.valueOf(d).equals(CarState.tileDark)) {
+                CarState.tileLight = l; CarState.tileDark = d == null ? "" : d; CarState.tileGen++;
+                CarState.changed(false);
+            }
+        }
+        c.resolve();
+    }
+
+    @PluginMethod
     public void status(PluginCall c) {
         JSObject o = new JSObject(); o.put("connected", RanvusSession.active); c.resolve(o);
     }

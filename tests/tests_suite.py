@@ -1236,10 +1236,10 @@ def t76_seta_tamanho_e_guilda_ao_vivo(c):
 @test
 def t77_novidades_desde_a_ultima_vista(c):
     c.open(); c.hero()
-    c.js("async()=>{await loadNotes();S.seenV='1.26.0';closeNews&&closeNews();await showNews(false)}")
+    c.js("async()=>{await loadNotes();S.seenV='1.29.0';closeNews&&closeNews();await showNews(false)}")
     t = c.js("()=>$('newsBody').textContent")
-    assert "1.31.1" in t and "1.28.0" in t and "1.27.0" in t and "Versão 1.26.0" not in t, t[:300]
-    assert "Mapa limpo" in t and "histórico completo" in t
+    assert "1.32.0" in t and "1.31.0" in t and "1.30.0" in t and "Versão 1.29.0" not in t, t[:300]
+    assert "histórico completo" in t
     assert c.js("()=>S.seenV") == c.js("()=>NOTES[0].v")
 
 @test

@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.32.0",
+  "d": "29/11/2026",
+  "t": "Mapa de volta no Android Auto",
+  "i": [
+   "🚗 O mapa da tela do carro voltou: o fornecedor antigo passou a exigir chave e agora usamos o OpenStreetMap. À noite ele fica escuro automaticamente."
+  ]
+ },
+ {
   "v": "1.31.2",
   "d": "29/11/2026",
   "t": "Barrinha da busca de volta",

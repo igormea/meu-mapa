@@ -10,6 +10,10 @@ public final class CarState {
     public static volatile double lat = Double.NaN, lon = Double.NaN, hdg = 0, spd = 0; // spd em m/s
     // navegação
     public static volatile boolean nav = false;
+    // Fonte dos tiles do mapa no carro ({z}/{x}/{y}). O site pode trocar sem precisar de versão nova.
+    // tileDark vazio = usa o claro com as cores invertidas à noite.
+    public static volatile String tileLight = "https://tile.openstreetmap.org/{z}/{x}/{y}.png", tileDark = "";
+    public static volatile int tileGen = 0;
     public static volatile String cue = "", road = "", maneuver = "straight", modifier = "", destName = "";
     public static volatile double stepDist = 0, remDist = 0, remSec = 0;
     public static volatile int limit = 0, exit = 0;

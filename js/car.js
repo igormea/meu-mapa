@@ -40,9 +40,14 @@ function carEnd(){if(carPlug()&&CAR.on){CAR.routeSent=null;NAT.car.update({nav:{
 // recados curtos do jogo na tela do carro (título do aviso, sem emojis complicados)
 function carMsg(t){if(carPlug()&&CAR.on&&t)NAT.car.update({msg:String(t).replace(/<[^>]+>/g,'').slice(0,60)}).catch(()=>{})}
 
+/* Fonte do mapa na tela do carro. Fica aqui no site pra dar pra trocar sem versão nova na Play.
+   dark vazio = o app inverte o mapa claro à noite. */
+const CAR_TILES={light:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',dark:''};
+function carTiles(){try{NAT.car.tiles?.(CAR_TILES)?.catch?.(()=>{})}catch{}}
 function carInit(){
   if(!carPlug())return;
-  NAT.car.addListener('carConnected',()=>{CAR.on=true;CAR.routeSent=null;carSyncPlaces();if(lastFix)carUpdate(lastFix,null);toast('🚗 Conectado ao Android Auto')});
+  carTiles();
+  NAT.car.addListener('carConnected',()=>{CAR.on=true;carTiles();CAR.routeSent=null;carSyncPlaces();if(lastFix)carUpdate(lastFix,null);toast('🚗 Conectado ao Android Auto')});
   NAT.car.addListener('carDisconnected',()=>{CAR.on=false});
   NAT.car.addListener('carDestination',d=>{if(!d||typeof d.lat!=='number')return;speak(`Rumo a ${String(d.name).replace(/^\S+\s/,'')}`,'nav');
     goTo({name:String(d.name).replace(/^\S+\s/,''),sub:'',lat:d.lat,lon:d.lon},true)});
